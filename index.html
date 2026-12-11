@@ -109,15 +109,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sand);outline-offse
 <body>
 <main id="app"><p class="load" id="loadmsg">Loading question bank…</p></main>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><h3 id="dlgT"></h3><p id="dlgP"></p><div class="acts"><button class="btn" id="dlgOk"></button><button class="btn g" id="dlgNo">Keep going</button></div></div></div>
-<p class="foot">Questions from the PPCDL 175 mock bank. Sets are fixed, so Set 12 is the same 30 questions every time.</p>
+<p class="foot">Questions from the PPCDL 175 mock bank. Pass mark 26/30. Sets are fixed, so Set 12 is the same 30 questions every time.</p>
 <script>
 {
-const N_SETS = 50, PER = 30, KEY = 'ppcdl-quiz-v1';
+const N_SETS = 50, PER = 30, PASS = 26, KEY = 'ppcdl-quiz-v1';
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let Q = [], SETS = [], store = {}, st = null;
 
-const load = () => { try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; } store.best = store.best || {}; store.instant = !!store.instant; };
+const load = () => { try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; } store.best = store.best || {}; store.reveal = store.reveal !== false; delete store.instant; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
 // deterministic random (Park-Miller) so every set is stable between visits
@@ -154,7 +154,7 @@ function home() {
     <p>${Q.length} questions from the mock bank, mixed into ${N_SETS} sets of ${PER}. Answers and option order are shuffled per set; diagrams come straight from the paper.</p>
     <div class="stats">
       <div><b>${done}/${N_SETS}</b><span>sets attempted</span></div>
-      <div><b>${vals.filter(v => v === PER).length}</b><span>perfect sets</span></div>
+      <div><b>${vals.filter(v => v >= PASS).length}</b><span>sets passed (${PASS}/${PER} or better)</span></div>
     </div>
     <div class="acts">
       <button class="btn y" id="rand">Start a random set</button>
@@ -162,10 +162,10 @@ function home() {
     </div>
   </div></section>
   <section class="band">
-    <div class="legend"><h2>Choose a set</h2><span>Tick means done; bar shows your best score</span></div>
+    <div class="legend"><h2>Choose a set</h2><span>Tick means done. Pass mark is 26/30</span></div>
     <div class="grid">${SETS.map((_, i) => {
       const b = store.best[i + 1];
-      return `<button class="set${b != null ? ' done' : ''}${b != null && b / PER < .8 ? ' low' : ''}" data-s="${i + 1}" aria-label="Set ${i + 1}${b != null ? ', done' : ''}"><h3>Set ${i + 1}</h3>${b != null ? '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}<div><small>${b != null ? `Best ${b}/${PER}` : `${PER} questions`}</small><div class="bar"><i style="width:${b != null ? b / PER * 100 : 0}%"></i></div></div></button>`;
+      return `<button class="set${b != null ? ' done' : ''}${b != null && b < PASS ? ' low' : ''}" data-s="${i + 1}" aria-label="Set ${i + 1}${b != null ? ', done' : ''}"><h3>Set ${i + 1}</h3>${b != null ? '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}<div><small>${b != null ? `Best ${b}/${PER} · ${b >= PASS ? 'Pass' : 'Fail'}` : `${PER} questions`}</small><div class="bar"><i style="width:${b != null ? b / PER * 100 : 0}%"></i></div></div></button>`;
     }).join('')}</div>
   </section>`;
   app.querySelectorAll('.set').forEach(b => b.onclick = () => go(+b.dataset.s));
@@ -186,23 +186,30 @@ function start(n) {
   quiz();
 }
 
+function tally() {
+  let ok = 0, no = 0;
+  st.items.forEach((x, i) => { if (st.pick[i] != null) st.pick[i] === x.ans ? ok++ : no++; });
+  const left = PER - PASS - no;
+  return `<span><b style="color:var(--stbd)">${ok} right</b> · <b style="color:var(--port)">${no} wrong</b> · ${left >= 0 ? `${left} more wrong allowed` : '<b style="color:var(--port)">over the pass limit</b>'}</span>`;
+}
+
 function quiz() {
   const it = st.items[st.cur], q = Q[it.qi], chosen = st.pick[st.cur];
-  const locked = store.instant && chosen != null;
+  const locked = store.reveal && chosen != null;
   const answered = st.pick.filter(p => p != null).length;
   app.innerHTML = `
   <div class="qbar"><div class="wrap">
     <button class="btn g" id="back" style="color:#fff;border-color:rgba(255,255,255,.35)">All sets</button>
     <h2>Set ${st.n} · ${answered}/${PER} answered</h2>
-    <label class="toggle"><input type="checkbox" id="inst" ${store.instant ? 'checked' : ''}> Show answer straight away</label>
+    <label class="toggle"><input type="checkbox" id="inst" ${store.reveal ? 'checked' : ''}> Show answer straight away</label>
   </div></div>
   <nav class="chan" aria-label="Questions">${st.items.map((x, i) => {
     let c = st.pick[i] == null ? '' : 'ans';
-    if (store.instant && st.pick[i] != null) c = st.pick[i] === x.ans ? 'ok' : 'no';
+    if (store.reveal && st.pick[i] != null) c = st.pick[i] === x.ans ? 'ok' : 'no';
     return `<button class="buoy ${c}${i === st.cur ? ' cur' : ''}" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
   }).join('')}</nav>
   <article class="card">
-    <div class="meta"><span>Question ${st.cur + 1} of ${PER}</span><span>Bank no. ${q.n}</span></div>
+    <div class="meta"><span>Question ${st.cur + 1} of ${PER}</span>${store.reveal ? tally() : `<span>Bank no. ${q.n}</span>`}</div>
     <p class="qt">${esc(q.q)}</p>
     ${q.img ? `<div class="fig"><img src="${q.img}" alt="Diagram for question ${q.n}"></div>` : ''}
     <div class="opts">${it.order.map((oi, k) => {
@@ -218,11 +225,11 @@ function quiz() {
     <button class="btn y" id="fin">Finish and mark</button>
   </div>`;
   document.getElementById('back').onclick = () => ask('Leave this set?', 'Your answers for this attempt will be lost.', 'Leave', () => { location.hash = ''; });
-  document.getElementById('inst').onchange = e => { store.instant = e.target.checked; save(); quiz(); };
+  document.getElementById('inst').onchange = e => { store.reveal = e.target.checked; save(); quiz(); };
   app.querySelectorAll('.buoy').forEach(b => b.onclick = () => { st.cur = +b.dataset.i; quiz(); });
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     st.pick[st.cur] = +b.dataset.k;
-    if (store.instant) return quiz();
+    if (store.reveal) return quiz();
     quiz();
     if (st.cur < PER - 1) setTimeout(() => { st.cur++; quiz(); }, 220);
   });
@@ -253,7 +260,7 @@ function result() {
   <article class="card">
     <div class="score">
       <div class="ring" style="--p:${pct}"><div><b>${st.score}/${PER}</b><small>${pct}%</small></div></div>
-      <div><h2>${st.score === PER ? 'Clear passage, full marks' : wrong <= 3 ? 'Nearly there' : wrong <= 9 ? 'Steady progress' : 'Worth another run'}</h2>
+      <div><h2 style="color:${st.score >= PASS ? 'var(--stbd)' : 'var(--port)'}">${st.score === PER ? 'Pass, full marks' : st.score >= PASS ? 'Pass' : `Fail, ${PASS - st.score} short of ${PASS}`}</h2>
       <p>${wrong ? `${wrong} to review below.` : 'Nothing to review.'} ${st.newBest ? 'New best for this set.' : `Your best here is ${store.best[st.n]}/${PER}.`}</p>
       <div class="acts"><button class="btn" id="again">Retry set ${st.n}</button>${st.n < N_SETS ? `<button class="btn y" id="nxt">Set ${st.n + 1}</button>` : ''}</div></div>
     </div>
