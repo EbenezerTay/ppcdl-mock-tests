@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPCDL mock tests</title>
+<meta name="claude:search" content="A quiz website with 50 fixed sets of 30 multiple-choice questions for the Powered Pleasure Craft Driving Licence theory test, drawn from a 175-question mock bank. Pick a set, answer one question at a time with diagrams, then review the score and every mistake. Styled like a nautical chart with port-red and starboard-green answer signals; a practice exam or flashcard drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, clear, quick to use on a phone
+   IDEA a navigation chart and a buoyed channel: port red = wrong, starboard green = right
+   PICTURE the question card itself, with its diagram, and a channel of 30 buoys as progress
+   COLOUR chart-paper white ground, deep chart blue band, port red #c8102e, starboard green #0f7b4f, sand yellow accent
+   TYPE Barlow Condensed (signage) + Barlow
+   LAYOUT home: blue band title + 50-set grid; quiz: buoy channel on top, card centred 760px; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0c1620);--card:light-dark(#ffffff,#13212e);--ink:light-dark(#0f1d2b,#e8eef3);--mute:light-dark(#5a6977,#9fb0be);--line:light-dark(#d9dee2,#253645);--sea:light-dark(#0b3a5c,#0a2c45);--sea2:light-dark(#145a86,#3d8fc4);--port:light-dark(#c8102e,#ff5a6e);--stbd:light-dark(#0f7b4f,#3fcf8e);--sand:#f2c14e;--portbg:light-dark(#fdecee,#3a1820);--stbdbg:light-dark(#e6f5ee,#123326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.top{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 92% 120%,transparent 0 38px,rgba(255,255,255,.07) 39px 40px);pointer-events:none}
+.wrap{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.top h1{font-size:clamp(36px,6vw,52px)}
+.top p{margin:.5em 0 0;color:#cfe0ee;max-width:60ch}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:22px}
+.stats div b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--sand)}
+.stats div span{font-size:14px;color:#cfe0ee}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{border:0;border-radius:10px;min-height:44px;padding:10px 18px;font-weight:600;background:var(--sea2);color:#fff}
+.btn.y{background:var(--sand);color:#10202e}
+.btn.g{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;max-width:1100px;margin:0 auto}
+.set{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 12px 10px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .15s,transform .15s}
+.set:hover{border-color:var(--sea2);transform:translateY(-2px)}
+.set{position:relative}
+.set h3{font-size:22px}
+.set.done{border-color:var(--stbd)}
+.tick{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--stbd);color:#fff;display:grid;place-items:center}
+.set small{font-size:13px;color:var(--mute)}
+.set .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.set .bar i{display:block;height:100%;background:var(--stbd)}
+.set.low .bar i{background:var(--port)}
+.legend{max-width:1100px;margin:0 auto 14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.legend h2{font-size:28px}
+.legend span{color:var(--mute);font-size:14px}
+.qbar{background:var(--sea);color:#fff;position:sticky;top:0;z-index:5;padding:10px max(4vw,16px)}
+.qbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qbar h2{font-size:24px;margin-right:auto}
+.qbar .btn{min-height:40px;padding:8px 14px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfe0ee;min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--sand)}
+.chan{display:flex;flex-wrap:wrap;gap:6px;max-width:760px;margin:16px auto 0;padding:0 16px}
+.buoy{width:30px;height:30px;border-radius:50% 50% 6px 6px;border:1.5px solid var(--line);background:var(--card);font-size:12px;font-weight:600;padding:0;color:var(--mute)}
+.buoy.ans{background:var(--sea2);border-color:var(--sea2);color:#fff}
+.buoy.ok{background:var(--stbd);border-color:var(--stbd);color:#fff}
+.buoy.no{background:var(--port);border-color:var(--port);color:#fff}
+.buoy.cur{outline:3px solid var(--sand);outline-offset:1px}
+.card{max-width:760px;margin:16px auto;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.qt{font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.4;margin:0 0 16px}
+.fig{display:flex;justify-content:center;margin:0 0 18px;background:#fff;border-radius:10px;padding:8px;border:1px solid var(--line)}
+.fig img{max-width:100%;max-height:260px;height:auto}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--sea2)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--line)}
+.opt.sel{border-color:var(--sea2);background:color-mix(in srgb,var(--sea2) 10%,var(--bg))}
+.opt.sel .k{background:var(--sea2);color:#fff}
+.opt.right{border-color:var(--stbd);background:var(--stbdbg)}
+.opt.right .k{background:var(--stbd);color:#fff}
+.opt.wrong{border-color:var(--port);background:var(--portbg)}
+.opt.wrong .k{background:var(--port);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;font-weight:600;min-height:1.5em}
+.fb.ok{color:var(--stbd)}.fb.no{color:var(--port)}
+.nav{display:flex;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto 32px;padding:0 16px;flex-wrap:wrap}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--stbd) calc(var(--p)*1%),var(--port) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--card)}
+.ring b{position:relative;font:700 42px/1 "Barlow Condensed",sans-serif}
+.ring small{display:block;font:500 14px Barlow,sans-serif;color:var(--mute);text-align:center}
+.score h2{font-size:clamp(32px,5vw,44px)}
+.score p{margin:.4em 0 0;color:var(--mute)}
+.rv{border-top:1px solid var(--line);padding:16px 0}
+.rv .qt{font-size:17px;margin-bottom:10px}
+.rv .opt{min-height:0;padding:8px 12px}
+.rv .fig img{max-height:180px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:20px;min-height:40px;padding:6px 14px;font-size:14px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dlg{position:fixed;inset:0;background:rgba(5,15,25,.55);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.show{display:grid}
+.dlg div{background:var(--card);border-radius:16px;padding:24px;max-width:420px}
+.dlg h3{font-size:26px;margin-bottom:8px}
+.dlg .acts{margin-top:18px}
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 32px}
+.load{max-width:760px;margin:60px auto;text-align:center;color:var(--mute)}
+@media(max-width:600px){.score{grid-template-columns:1fr;justify-items:center;text-align:center}.qbar h2{font-size:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.buoy{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><p class="load" id="loadmsg">Loading question bank…</p></main>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><h3 id="dlgT"></h3><p id="dlgP"></p><div class="acts"><button class="btn" id="dlgOk"></button><button class="btn g" id="dlgNo">Keep going</button></div></div></div>
+<p class="foot">Questions from the PPCDL 175 mock bank. Sets are fixed, so Set 12 is the same 30 questions every time.</p>
+<script>
+{
+const N_SETS = 50, PER = 30, KEY = 'ppcdl-quiz-v1';
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let Q = [], SETS = [], store = {}, st = null;
+
+const load = () => { try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; } store.best = store.best || {}; store.instant = !!store.instant; };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+// deterministic random (Park-Miller) so every set is stable between visits
+const rng = seed => { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KEEP_LAST = /^(none of the above|all of the above)$/i;
+
+function buildSets() {
+  // walk shuffled decks of the whole bank so every question is used about equally across the 50 sets
+  const r = rng(20261211); let deck = [];
+  for (let s = 0; s < N_SETS; s++) {
+    const pick = [];
+    while (pick.length < PER) {
+      if (!deck.length) deck = shuffle(Q.map((_, i) => i), r);
+      const i = deck.findIndex(x => !pick.includes(x));
+      pick.push(deck.splice(i, 1)[0]);
+    }
+    SETS.push(pick.map(qi => {
+      const q = Q[qi], idx = q.o.map((_, i) => i);
+      const fixed = idx.filter(i => KEEP_LAST.test(q.o[i].trim()));
+      const order = shuffle(idx.filter(i => !fixed.includes(i)), r).concat(fixed);
+      return { qi, order, ans: order.indexOf(q.a) };
+    }));
+  }
+}
+
+function home() {
+  st = null;
+  const done = Object.keys(store.best).length;
+  const vals = Object.values(store.best);
+  app.innerHTML = `
+  <section class="band top"><div class="wrap">
+    <h1>PPCDL mock tests</h1>
+    <p>${Q.length} questions from the mock bank, mixed into ${N_SETS} sets of ${PER}. Answers and option order are shuffled per set; diagrams come straight from the paper.</p>
+    <div class="stats">
+      <div><b>${done}/${N_SETS}</b><span>sets attempted</span></div>
+      <div><b>${vals.filter(v => v === PER).length}</b><span>perfect sets</span></div>
+    </div>
+    <div class="acts">
+      <button class="btn y" id="rand">Start a random set</button>
+      <button class="btn" id="next">${done < N_SETS ? 'Next untried set' : 'Lowest scoring set'}</button>
+    </div>
+  </div></section>
+  <section class="band">
+    <div class="legend"><h2>Choose a set</h2><span>Tick means done; bar shows your best score</span></div>
+    <div class="grid">${SETS.map((_, i) => {
+      const b = store.best[i + 1];
+      return `<button class="set${b != null ? ' done' : ''}${b != null && b / PER < .8 ? ' low' : ''}" data-s="${i + 1}" aria-label="Set ${i + 1}${b != null ? ', done' : ''}"><h3>Set ${i + 1}</h3>${b != null ? '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}<div><small>${b != null ? `Best ${b}/${PER}` : `${PER} questions`}</small><div class="bar"><i style="width:${b != null ? b / PER * 100 : 0}%"></i></div></div></button>`;
+    }).join('')}</div>
+  </section>`;
+  app.querySelectorAll('.set').forEach(b => b.onclick = () => go(+b.dataset.s));
+  document.getElementById('rand').onclick = () => go(1 + Math.floor(Math.random() * N_SETS));
+  document.getElementById('next').onclick = () => {
+    const untried = SETS.map((_, i) => i + 1).find(n => store.best[n] == null);
+    if (untried) return go(untried);
+    const low = Object.entries(store.best).sort((a, b) => a[1] - b[1])[0];
+    go(+low[0]);
+  };
+  window.scrollTo(0, 0);
+}
+
+function go(n) { if (location.hash !== '#set-' + n) location.hash = 'set-' + n; else start(n); }
+
+function start(n) {
+  st = { n, items: SETS[n - 1], pick: Array(PER).fill(null), cur: 0, done: false, filter: 'all' };
+  quiz();
+}
+
+function quiz() {
+  const it = st.items[st.cur], q = Q[it.qi], chosen = st.pick[st.cur];
+  const locked = store.instant && chosen != null;
+  const answered = st.pick.filter(p => p != null).length;
+  app.innerHTML = `
+  <div class="qbar"><div class="wrap">
+    <button class="btn g" id="back" style="color:#fff;border-color:rgba(255,255,255,.35)">All sets</button>
+    <h2>Set ${st.n} · ${answered}/${PER} answered</h2>
+    <label class="toggle"><input type="checkbox" id="inst" ${store.instant ? 'checked' : ''}> Show answer straight away</label>
+  </div></div>
+  <nav class="chan" aria-label="Questions">${st.items.map((x, i) => {
+    let c = st.pick[i] == null ? '' : 'ans';
+    if (store.instant && st.pick[i] != null) c = st.pick[i] === x.ans ? 'ok' : 'no';
+    return `<button class="buoy ${c}${i === st.cur ? ' cur' : ''}" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
+  }).join('')}</nav>
+  <article class="card">
+    <div class="meta"><span>Question ${st.cur + 1} of ${PER}</span><span>Bank no. ${q.n}</span></div>
+    <p class="qt">${esc(q.q)}</p>
+    ${q.img ? `<div class="fig"><img src="${q.img}" alt="Diagram for question ${q.n}"></div>` : ''}
+    <div class="opts">${it.order.map((oi, k) => {
+      let c = chosen === k ? 'sel' : '';
+      if (locked) c = k === it.ans ? 'right' : (chosen === k ? 'wrong' : '');
+      return `<button class="opt ${c}" data-k="${k}" ${locked ? 'disabled' : ''}><span class="k">${'ABCD'[k]}</span><span>${esc(q.o[oi])}</span></button>`;
+    }).join('')}</div>
+    <p class="fb ${locked ? (chosen === it.ans ? 'ok' : 'no') : ''}" aria-live="polite">${locked ? (chosen === it.ans ? 'Correct.' : 'Not quite. Answer: ' + 'ABCD'[it.ans] + '.') : ''}</p>
+  </article>
+  <div class="nav">
+    <button class="btn g" id="prev" ${st.cur === 0 ? 'disabled' : ''}>Previous</button>
+    ${st.cur < PER - 1 ? '<button class="btn" id="fwd">Next</button>' : ''}
+    <button class="btn y" id="fin">Finish and mark</button>
+  </div>`;
+  document.getElementById('back').onclick = () => ask('Leave this set?', 'Your answers for this attempt will be lost.', 'Leave', () => { location.hash = ''; });
+  document.getElementById('inst').onchange = e => { store.instant = e.target.checked; save(); quiz(); };
+  app.querySelectorAll('.buoy').forEach(b => b.onclick = () => { st.cur = +b.dataset.i; quiz(); });
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    st.pick[st.cur] = +b.dataset.k;
+    if (store.instant) return quiz();
+    quiz();
+    if (st.cur < PER - 1) setTimeout(() => { st.cur++; quiz(); }, 220);
+  });
+  document.getElementById('prev').onclick = () => { st.cur--; quiz(); };
+  const f = document.getElementById('fwd'); if (f) f.onclick = () => { st.cur++; quiz(); };
+  document.getElementById('fin').onclick = () => {
+    const left = PER - st.pick.filter(p => p != null).length;
+    if (left) ask('Finish now?', `${left} question${left > 1 ? 's are' : ' is'} still unanswered and will be marked wrong.`, 'Mark it', mark);
+    else mark();
+  };
+}
+
+function mark() {
+  st.done = true;
+  st.score = st.items.reduce((s, it, i) => s + (st.pick[i] === it.ans ? 1 : 0), 0);
+  const prev = store.best[st.n];
+  st.newBest = prev == null || st.score > prev;
+  if (st.newBest) store.best[st.n] = st.score;
+  st.filter = st.score < PER ? 'wrong' : 'all';
+  save(); result(); window.scrollTo(0, 0);
+}
+
+function result() {
+  const pct = Math.round(st.score / PER * 100), wrong = PER - st.score;
+  const list = st.items.map((it, i) => ({ it, i, ok: st.pick[i] === it.ans })).filter(x => st.filter === 'all' || !x.ok);
+  app.innerHTML = `
+  <div class="qbar"><div class="wrap"><button class="btn g" id="back" style="color:#fff;border-color:rgba(255,255,255,.35)">All sets</button><h2>Set ${st.n} result</h2></div></div>
+  <article class="card">
+    <div class="score">
+      <div class="ring" style="--p:${pct}"><div><b>${st.score}/${PER}</b><small>${pct}%</small></div></div>
+      <div><h2>${st.score === PER ? 'Clear passage, full marks' : wrong <= 3 ? 'Nearly there' : wrong <= 9 ? 'Steady progress' : 'Worth another run'}</h2>
+      <p>${wrong ? `${wrong} to review below.` : 'Nothing to review.'} ${st.newBest ? 'New best for this set.' : `Your best here is ${store.best[st.n]}/${PER}.`}</p>
+      <div class="acts"><button class="btn" id="again">Retry set ${st.n}</button>${st.n < N_SETS ? `<button class="btn y" id="nxt">Set ${st.n + 1}</button>` : ''}</div></div>
+    </div>
+    <div class="filt"><button class="chip ${st.filter === 'wrong' ? 'on' : ''}" data-f="wrong">Mistakes (${wrong})</button><button class="chip ${st.filter === 'all' ? 'on' : ''}" data-f="all">All ${PER}</button></div>
+    ${list.length ? list.map(({ it, i, ok }) => { const q = Q[it.qi]; return `
+      <div class="rv"><div class="meta"><span>${i + 1}. ${ok ? '<b style="color:var(--stbd)">Correct</b>' : st.pick[i] == null ? '<b style="color:var(--port)">Not answered</b>' : '<b style="color:var(--port)">Wrong</b>'}</span><span>Bank no. ${q.n}</span></div>
+      <p class="qt">${esc(q.q)}</p>${q.img ? `<div class="fig"><img src="${q.img}" alt="Diagram for question ${q.n}" loading="lazy"></div>` : ''}
+      <div class="opts">${it.order.map((oi, k) => `<div class="opt ${k === it.ans ? 'right' : st.pick[i] === k ? 'wrong' : ''}"><span class="k">${'ABCD'[k]}</span><span>${esc(q.o[oi])}</span></div>`).join('')}</div></div>`; }).join('') : '<p class="rv">No mistakes in this set.</p>'}
+  </article>`;
+  document.getElementById('back').onclick = () => { location.hash = ''; };
+  document.getElementById('again').onclick = () => start(st.n);
+  const nx = document.getElementById('nxt'); if (nx) nx.onclick = () => go(st.n + 1);
+  app.querySelectorAll('.chip').forEach(c => c.onclick = () => { st.filter = c.dataset.f; result(); });
+}
+
+const dlg = document.getElementById('dlg');
+function ask(t, p, ok, fn) {
+  document.getElementById('dlgT').textContent = t;
+  document.getElementById('dlgP').textContent = p;
+  const b = document.getElementById('dlgOk'); b.textContent = ok;
+  b.onclick = () => { dlg.classList.remove('show'); fn(); };
+  dlg.classList.add('show'); b.focus();
+}
+document.getElementById('dlgNo').onclick = () => dlg.classList.remove('show');
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') dlg.classList.remove('show');
+  if (!st || st.done || dlg.classList.contains('show')) return;
+  const k = 'abcd'.indexOf(e.key.toLowerCase()), n = '1234'.indexOf(e.key);
+  const c = k >= 0 ? k : n;
+  const btn = c >= 0 && app.querySelector(`.opt[data-k="${c}"]:not(:disabled)`);
+  if (btn) btn.click();
+  else if (e.key === 'ArrowRight' && st.cur < PER - 1) { st.cur++; quiz(); }
+  else if (e.key === 'ArrowLeft' && st.cur > 0) { st.cur--; quiz(); }
+});
+
+function route() {
+  const m = location.hash.match(/^#set-(\d+)$/);
+  const n = m ? +m[1] : 0;
+  if (n >= 1 && n <= N_SETS) { if (!st || st.n !== n) start(n); }
+  else home();
+}
+window.addEventListener('hashchange', route);
+
+load();
+fetch('questions.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  Q = d; buildSets(); route();
+}).catch(err => { app.innerHTML = '<p class="load">Could not load the question bank (' + esc(err.message) + '). Open this page from its web address rather than as a local file.</p>'; });
+}
+</script>
+</body>
+</html>
